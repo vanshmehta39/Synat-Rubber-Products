@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #BE5B13;
+  --color-primary: #031F41;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #1D3557;
+  --color-on-primary-container: #D5E3FF;
+  --color-secondary: #9B4500;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #FFEDE5;
+  --color-on-secondary-container: #532200;
+  --color-tertiary: #2D1C00;
+  --color-surface: #F7F9FC;
+  --color-surface-dim: #D8DADD;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F2F4F7;
+  --color-surface-container: #ECEEF1;
+  --color-surface-container-high: #E6E8EB;
+  --color-surface-container-highest: #E0E3E6;
+  --color-on-surface: #191C1E;
+  --color-on-surface-variant: #44474E;
+  --color-outline: #74777F;
+  --color-outline-variant: #C4C6CF;
+
+  --font-display: "Red Hat Text", sans-serif;
+  --font-headline: "Red Hat Text", sans-serif;
+  --font-title: "Instrument Sans", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    color: var(--color-on-surface);
+    background-color: var(--color-surface);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-catalogue,
+  #printable-catalogue * {
+    visibility: visible;
+  }
+  #printable-catalogue {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
