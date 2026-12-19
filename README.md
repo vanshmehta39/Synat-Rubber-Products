@@ -16,7 +16,7 @@ Frontend (port 5173):
 
 ```powershell
 cd .\frontend\Synat_zip
-npm.cmd install
+npm.cmd install --legacy-peer-deps
 npm.cmd run dev
 ```
 
