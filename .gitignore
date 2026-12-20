@@ -1,21 +1,20 @@
-# Backend
-backend/.env
-backend/node_modules/
+# Dependencies
+node_modules/
 
-# Frontend
-frontend/.env
-frontend/node_modules/
+# Environment files (keep the examples)
+.env
+.env.*
+!.env.example
 
-# Build files
-frontend/dist/
-backend/dist/
+# Build output
+dist/
 
 # Logs
 *.log
+npm-debug.log*
 
-# OS files
+# OS / editor files
 .DS_Store
 Thumbs.db
-
-# Google AI Studio temporary files
-frontend/Synat_zip/.aistudio/
+.vscode/
+.idea/

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
  * inventing product information. Controllers receive a normal JavaScript array.
  */
 const cataloguePath = fileURLToPath(
-  new URL('../../frontend/Synat_zip/src/data/catalog.ts', import.meta.url),
+  new URL('../../frontend/src/data/catalog.ts', import.meta.url),
 );
 const catalogueSource = readFileSync(cataloguePath, 'utf8');
 const marker = 'export const PRODUCTS: ProductItem[] = ';
