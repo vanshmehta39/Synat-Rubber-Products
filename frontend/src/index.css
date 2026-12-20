@@ -1,81 +1,211 @@
-@import "tailwindcss";
+@import '@fontsource-variable/archivo/standard.css';
+@import 'tailwindcss';
 
+/*
+ * Synat palette, drawn from the logo:
+ *   green  #306C54  logo arc, links and accents
+ *   red    #D81B26  logo "R" dot, used only for the enquiry action
+ *   steel  #84898C  logo grey, rules and quiet text on dark
+ */
 @theme {
-  --color-accent: #BE5B13;
-  --color-primary: #031F41;
-  --color-on-primary: #FFFFFF;
-  --color-primary-container: #1D3557;
-  --color-on-primary-container: #D5E3FF;
-  --color-secondary: #9B4500;
-  --color-on-secondary: #FFFFFF;
-  --color-secondary-container: #FFEDE5;
-  --color-on-secondary-container: #532200;
-  --color-tertiary: #2D1C00;
-  --color-surface: #F7F9FC;
-  --color-surface-dim: #D8DADD;
-  --color-surface-container-lowest: #FFFFFF;
-  --color-surface-container-low: #F2F4F7;
-  --color-surface-container: #ECEEF1;
-  --color-surface-container-high: #E6E8EB;
-  --color-surface-container-highest: #E0E3E6;
-  --color-on-surface: #191C1E;
-  --color-on-surface-variant: #44474E;
-  --color-outline: #74777F;
-  --color-outline-variant: #C4C6CF;
+  --color-forest: #173f31;
+  --color-forest-deep: #0f2c22;
+  --color-green: #306c54;
+  --color-green-soft: #8fbfa8;
+  --color-red: #d81b26;
+  --color-red-dark: #b3141e;
+  --color-steel: #84898c;
+  --color-paper: #f3f5f3;
+  --color-line: #d9dfdb;
+  --color-ink: #16201c;
+  --color-ink-soft: #4c5853;
 
-  --font-display: "Red Hat Text", sans-serif;
-  --font-headline: "Red Hat Text", sans-serif;
-  --font-title: "Instrument Sans", sans-serif;
-  --font-body: "Instrument Sans", sans-serif;
-  --font-label: "Instrument Sans", sans-serif;
-  --font-mono: "Red Hat Mono", monospace;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    font-family: var(--font-body);
-    color: var(--color-on-surface);
-    background-color: var(--color-surface);
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background: var(--color-green);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
-.tabular-nums {
+@layer components {
+  /* Wide, heavy cut of Archivo for headings: a stamped, industrial voice. */
+  .type-display {
+    font-stretch: 118%;
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  .type-heading {
+    font-stretch: 112%;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    line-height: 1.12;
+  }
+  .type-sub {
+    font-stretch: 106%;
+    font-weight: 640;
+    line-height: 1.25;
+  }
+
+  .container-site {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-site {
+      padding-inline: 2rem;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 620;
+    font-size: 0.9375rem;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      transform 160ms var(--ease-out-soft);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-enquire {
+    background: var(--color-red);
+    color: #fff;
+  }
+  .btn-enquire:hover {
+    background: var(--color-red-dark);
+  }
+  .btn-primary {
+    background: var(--color-forest);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--color-green);
+  }
+  .btn-outline {
+    border: 1.5px solid var(--color-line);
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .btn-outline:hover {
+    border-color: var(--color-green);
+    color: var(--color-green);
+  }
+  .btn-light {
+    background: #fff;
+    color: var(--color-forest);
+  }
+  .btn-light:hover {
+    background: var(--color-paper);
+  }
+  .btn-ghost-light {
+    border: 1.5px solid rgb(255 255 255 / 0.35);
+    color: #fff;
+  }
+  .btn-ghost-light:hover {
+    border-color: #fff;
+  }
+
+  .link-underline {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 220ms var(--ease-out-soft);
+  }
+  .link-underline:hover {
+    background-size: 100% 1.5px;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.625rem 0.875rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.375rem;
+    background: #fff;
+    font-size: 1rem;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .field:hover {
+    border-color: #b9c3be;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-green);
+    box-shadow: 0 0 0 3px rgb(48 108 84 / 0.18);
+  }
+}
+
+.tabular {
   font-variant-numeric: tabular-nums;
 }
 
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #printable-catalogue,
-  #printable-catalogue * {
-    visibility: visible;
-  }
-  #printable-catalogue {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    max-height: none !important;
-    overflow: visible !important;
-    box-shadow: none !important;
-    border: none !important;
-  }
-  .no-print {
-    display: none !important;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Page and shared-image transitions (React Router viewTransition links). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: ease;
+}
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

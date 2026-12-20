@@ -20,71 +20,35 @@ export interface ProductItem {
   importantSpecs: SpecItem[];
 }
 
-export interface InfrastructureItem {
-  id: string;
-  step: string;
+export interface Client {
+  name: string;
+  sector?: string;
+  url?: string;
+  logo?: string;
+}
+
+export interface ProcessStep {
   title: string;
   description: string;
   image: string;
   imageAlt: string;
 }
 
-export interface ComparisonRow {
-  productLine: string;
-  polymer: string;
-  hardness: string;
-  serviceTemp: string;
-  pressureStandards: string;
-}
-
 export const BRAND_ASSETS = {
   logo: '/assets/brand/logo.png',
-  heroBackdrop: '/assets/brand/hero.jpg',
-  // Portraits are not in the catalogue. Add them to public/assets/brand/ (portrait, 3:4,
-  // at least 300 x 400 px) and set the paths below. While empty, a labelled placeholder is shown.
-  founderPhoto: '', // e.g. '/assets/brand/founder.jpg'
-  leadershipPhoto: '', // e.g. '/assets/brand/proprietor.jpg',
   isoCertificate: '/assets/brand/iso-certificate.jpg',
+  proprietorPhoto: '/assets/brand/proprietor.jpg',
+  // No portrait of the founder yet. Add one (3:4, at least 450 x 600 px) to
+  // public/assets/brand/ and set its path here; until then a monogram is shown.
+  founderPhoto: '',
   cataloguePdf: '/assets/docs/Synat-Rubber-Products-Catalogue.pdf',
 };
 
-export const COMPOUND_FILTERS: { id: CompoundCategory; label: string }[] = [
-  { id: 'all', label: 'All Products' },
-  { id: 'nbr', label: 'Nitrile / HYCAR® / HNBR' },
+export const COMPOUND_FILTERS: { id: Exclude<CompoundCategory, 'all'>; label: string }[] = [
+  { id: 'nbr', label: 'Nitrile, HYCAR® & HNBR' },
   { id: 'fkm', label: 'Viton® (FKM)' },
-  { id: 'ptfe', label: 'PTFE / Canvas' },
-  { id: 'other', label: 'PU / Natural / HDPE' },
-];
-
-export const COMPARISON_MATRIX: ComparisonRow[] = [
-  {
-    productLine: '‘O’-Rings (AS568A / ISO 3601)',
-    polymer: 'NBR / FKM / EPDM',
-    hardness: '90 ± 5 Shore A',
-    serviceTemp: '-40°C to +121°C',
-    pressureStandards: 'Parker Catalog, ±0.004"',
-  },
-  {
-    productLine: 'Bonded Seals (SS 304 + FKM)',
-    polymer: 'FKM / NBR',
-    hardness: '90 ± 5 Shore A',
-    serviceTemp: '-40°C to +121°C',
-    pressureStandards: '10,000+ PSI, DIN 7603 / ISO 16527',
-  },
-  {
-    productLine: 'Vee Packing Sets',
-    polymer: 'NBR / Canvas / PTFE',
-    hardness: '90 ± 5 Shore A',
-    serviceTemp: '-40°C to +121°C',
-    pressureStandards: 'Vacuum to 10,000+ PSI, ISO / NFPA',
-  },
-  {
-    productLine: 'Back-Up Rings (Anti-Extrusion)',
-    polymer: 'PTFE / PEEK',
-    hardness: '90 ± 5 Shore D',
-    serviceTemp: '-200°C to +260°C',
-    pressureStandards: '10,000+ PSI, AS568 / ISO 3601',
-  },
+  { id: 'ptfe', label: 'PTFE & canvas' },
+  { id: 'other', label: 'PU, natural rubber & HDPE' },
 ];
 
 export const PRODUCTS: ProductItem[] = [
@@ -1146,123 +1110,80 @@ export const PRODUCTS: ProductItem[] = [
   }
 ];
 
-export const COMPANIES_SUPPLIED: string[] = [
-  "Parveen Industries Pvt. Ltd.",
-  "Dynamic Flow Products Pvt. Ltd.",
-  "General Imsubs Pvt. Ltd.",
-  "Unique Die Casting Products Pvt. Ltd.",
-  "Seshsayi Food Pvt. Ltd.",
-  "Scube Industries Pvt. Ltd.",
-  "United Drilling Tools Ltd. (NSEZ)",
-  "Kanchan Enterprise Pvt. Ltd.",
-  "Sunita Polymer Industries Pvt. Ltd.",
-  "Valtec Engineering Works Pvt. Ltd.",
-  "Leakproof Pvt. Ltd."
+export const CLIENTS: Client[] = [
+  { name: 'United Drilling Tools Ltd. (NSEZ)', sector: 'Oil & gas drilling tools', url: 'https://www.udtltd.com/about-udt-investor/', logo: '/assets/clients/united-drilling-tools.png' },
+  { name: 'Leakproof Pvt. Ltd.', sector: 'Industrial seals', url: 'https://www.leakproofseals.com/', logo: '/assets/clients/leakproof.png' },
+  { name: 'Dynamic Flow Products Pvt. Ltd.', sector: 'Flowline products', url: 'https://dyflow.com/', logo: '/assets/clients/dynamic-flow.png' },
+  { name: 'Scube Industries Pvt. Ltd.', sector: 'Oilfield equipment', url: 'https://www.scubeindustries.com/', logo: '/assets/clients/scube.png' },
+  { name: 'Sunita Polymer Industries Pvt. Ltd.', sector: 'Industrial rubber components', url: 'https://www.sunitapolymer.com/', logo: '/assets/clients/sunita-polymer.png' },
+  { name: 'Unique Die Casting Products Pvt. Ltd.', sector: 'Pressure die castings', url: 'https://www.uniquediecastings.com/', logo: '/assets/clients/unique-diecasting.png' },
+  { name: 'Valtec Engineering Works Pvt. Ltd.', sector: 'Gas manifolds', url: 'https://www.valtecengineering.com/', logo: '/assets/clients/valtec.png' },
+  { name: 'Kanchan Enterprises Pvt. Ltd.', sector: 'Electrical solutions', url: 'http://www.kgrp.in/', logo: '/assets/clients/kanchan.png' },
+  { name: 'General Imsubs Pvt. Ltd.', sector: 'Solenoid valves & air tools', url: 'https://www.giplindia.com/' },
+  { name: 'Parveen Industries Pvt. Ltd.' },
+  { name: 'Seshsayi Food Pvt. Ltd.', sector: 'Food processing' },
 ];
 
-export const INFRASTRUCTURE_UNITS: InfrastructureItem[] = [
+/** The production line, in the order a part moves through it. */
+export const PROCESS_STEPS: ProcessStep[] = [
   {
-    "id": "machine-1",
-    "step": "01 • COMPOUNDING",
-    "title": "Two-Roll Mixing Mill",
-    "description": "In-house mastication and homogeneous compounding of NBR, Viton® (FKM), HNBR, and EPDM stocks.",
-    "image": "/assets/infrastructure/two-roll-mixing-mill.jpg",
-    "imageAlt": "Two-Roll Rubber Mixing Mill at Synat Rubber Products Vasai plant"
+    title: 'Batching & weighing',
+    description: 'Polymers, fillers and curatives are weighed precisely, so every batch hits the same hardness and tensile figures.',
+    image: '/assets/infrastructure/batching-weighing-desk.jpg',
+    imageAlt: 'Compound batching desk with a digital weighing scale and labelled ingredient tins',
   },
   {
-    "id": "machine-2",
-    "step": "02 • MOLDING LINE",
-    "title": "Hydraulic Molding Presses",
-    "description": "Multi-station compression and transfer presses for O-rings, Vee-packings, bonded seals, and custom parts.",
-    "image": "/assets/infrastructure/hydraulic-molding-presses.jpg",
-    "imageAlt": "Hydraulic Compression Molding Presses at Synat Rubber Products"
+    title: 'Compounding',
+    description: 'NBR, Viton® (FKM), HNBR and EPDM stocks are mixed in-house on a two-roll mill.',
+    image: '/assets/infrastructure/two-roll-mixing-mill.jpg',
+    imageAlt: 'Two-roll rubber mixing mill on the factory floor',
   },
   {
-    "id": "machine-3",
-    "step": "03 • FINISHING",
-    "title": "Deflashing & Finishing Unit",
-    "description": "Precision trimming, edge grinding, and surface finishing for flash-free sealing lips and tight tolerances.",
-    "image": "/assets/infrastructure/deflashing-finishing-unit.jpg",
-    "imageAlt": "Precision Deflashing and Finishing Grinder at Synat Rubber Products"
+    title: 'Tooling',
+    description: 'A library of AS568, ISO 3601, API and custom OEM moulds means most parts go straight into production.',
+    image: '/assets/infrastructure/die-mold-library.jpg',
+    imageAlt: 'Steel racks holding the die and mould library',
   },
   {
-    "id": "machine-4",
-    "step": "04 • THERMAL UTILITY",
-    "title": "Process Cooling Tower",
-    "description": "Dedicated closed-loop cooling supporting hydraulic press oil temperature and continuous molding cycles.",
-    "image": "/assets/infrastructure/process-cooling-tower.jpg",
-    "imageAlt": "Industrial Process Water Cooling Tower at Synat Rubber Products"
+    title: 'Moulding',
+    description: 'Compression and transfer presses form O-rings, vee packings, bonded seals and custom parts.',
+    image: '/assets/infrastructure/hydraulic-molding-presses.jpg',
+    imageAlt: 'Operators working at hydraulic moulding presses',
   },
   {
-    "id": "machine-5",
-    "step": "05 • AUTOMATION",
-    "title": "Process Control Panel",
-    "description": "Centralized power distribution and digital temperature-time regulation across curing and molding stations.",
-    "image": "/assets/infrastructure/process-control-panel.jpg",
-    "imageAlt": "Main Electrical and Process Control Panel at Synat Rubber Products"
+    title: 'Post-curing',
+    description: 'FKM, HNBR and silicone parts are post-cured in a temperature-controlled oven for low compression set.',
+    image: '/assets/infrastructure/post-curing-oven.jpg',
+    imageAlt: 'Blue post-curing oven beside racks of moulds',
   },
   {
-    "id": "machine-6",
-    "step": "06 • FORMULATION",
-    "title": "Batching & Weighing Desk",
-    "description": "Precision-weighed curatives, fillers, and polymers for repeatable Shore A hardness and tensile specs.",
-    "image": "/assets/infrastructure/batching-weighing-desk.jpg",
-    "imageAlt": "Compound Batching and Digital Weighing Station at Synat Rubber Products"
+    title: 'Deflashing & finishing',
+    description: 'Trimming and edge grinding leave clean sealing lips and tight tolerances before final inspection.',
+    image: '/assets/infrastructure/deflashing-finishing-unit.jpg',
+    imageAlt: 'Bench grinder used for deflashing and finishing',
   },
-  {
-    "id": "machine-7",
-    "step": "07 • TOOLING",
-    "title": "Die & Mold Library",
-    "description": "Catalogued AS568, ISO 3601, API, and custom OEM tooling ready for rapid production turnaround.",
-    "image": "/assets/infrastructure/die-mold-library.jpg",
-    "imageAlt": "Precision Die and Mold Inventory Rack at Synat Rubber Products"
-  },
-  {
-    "id": "machine-8",
-    "step": "08 • POST-CURING",
-    "title": "Post-Curing Oven",
-    "description": "Temperature-controlled post-curing chamber stabilizing FKM, HNBR, and Silicone for low compression set.",
-    "image": "/assets/infrastructure/post-curing-oven.jpg",
-    "imageAlt": "Post-Curing Oven and Tooling Bay at Synat Rubber Products"
-  }
 ];
 
-export const QUALITY_PILLARS = [
+export const SUPPORT_UTILITIES: ProcessStep[] = [
   {
-    number: '01',
-    kicker: 'Proven Quality',
-    title: 'Strict Material Control',
-    description:
-      'Every product is compounded with top-grade NBR, Viton® (FKM), EPDM, HNBR, and PTFE under ISO 9001:2015 procedures.',
+    title: 'Process cooling tower',
+    description: 'Closed-loop cooling keeps press oil at temperature through continuous moulding cycles.',
+    image: '/assets/infrastructure/process-cooling-tower.jpg',
+    imageAlt: 'Blue industrial cooling tower with ducting',
   },
   {
-    number: '02',
-    kicker: 'Industry Expertise',
-    title: '50 Years in Oil & Gas',
-    description:
-      'Deep domain experience in Oil and Gas products, General purpose rubber products, PTFE Products.',
-  },
-  {
-    number: '03',
-    kicker: 'Custom Solutions',
-    title: 'Tailor-Made Tooling',
-    description:
-      'All ‘O’-rings designed per Parker Catalog alongside custom-molded shapes, bonded metal-elastomer seals, and OEM replacements.',
-  },
-  {
-    number: '04',
-    kicker: 'Reliable & On-Time',
-    title: 'Scheduled OEM Delivery',
-    description:
-      'Batch-inspected tolerances (±0.004" per AS568) and dependable dispatch schedules that keep plant operations moving.',
+    title: 'Process control panel',
+    description: 'Central power distribution and temperature-time control for curing and moulding.',
+    image: '/assets/infrastructure/process-control-panel.jpg',
+    imageAlt: 'Main electrical and process control panel',
   },
 ];
 
 export const CONTACT_INFO = {
   email: 'synat_rubber@rediffmail.com',
-  phones: ['+91-9892926678', '+91-9892262939'],
-  address: 'B/5 Major Industrial Estate, Naikpada, Waliv, Vasai (E), Palghar, Thane – 401 208, MH, India',
-  linkedinUrl:
-    'https://www.linkedin.com/in/vishal-mehta-2830b548?utm_source=share_via&utm_content=profile&utm_medium=member_ios',
-  isoValidity: '19/01/2024 – 18/01/2027',
+  phones: ['+91 98929 26678', '+91 98922 62939'],
+  addressLines: ['B/5 Major Industrial Estate, Naikpada', 'Waliv, Vasai (E), Palghar', 'Maharashtra 401 208, India'],
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Synat+Rubber+Products+Major+Industrial+Estate+Waliv+Vasai+East',
+  linkedinUrl: 'https://www.linkedin.com/in/vishal-mehta-2830b548',
+  isoValidity: '19 Jan 2024 to 18 Jan 2027',
 };

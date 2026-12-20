@@ -10,10 +10,12 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
     "lucide-react": "^0.546.0",
+    "motion": "^15.0.3",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "synat-rubber-products": "file:.."
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

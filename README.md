@@ -9,61 +9,88 @@ The project has two parts:
 
 ## Features
 
-- Product catalogue (22 products) with compound filters and text search
-- Product datasheets, printable catalogue and ISO certificate viewer
-- Company, clients, infrastructure and contact sections
-- Enquiry form that sends an email to the company through the backend
-- Rate-limited, validated enquiry endpoint (5 requests / 15 min per IP)
+- **Home page:** hero with a self-drawing O-ring and rotating product photos, a product finder by application, the six-step manufacturing process, company story with proprietor and founder, ISO certificate, client logos and an enquiry prompt
+- **Products page:** Amazon-style catalogue of 22 products with application and material filters, search and sort; filters are kept in the URL so filtered views can be shared
+- **Product pages:** photo, key ratings, overview, key features, full specifications, applications and related products, with an enquiry button that pre-fills the enquiry form
+- **Enquiry page:** validated form that emails the company through the backend
+- **Clients:** logo tiles that link to each client's website; clients without a logo get a branded monogram
+- Responsive from 320 px phones to wide desktops; respects the "reduce motion" accessibility setting
 
 ## Tech stack
 
 | Layer    | Tools |
 |----------|-------|
-| Frontend | React 19, TypeScript, Vite 8, Tailwind CSS 4, lucide-react |
+| Frontend | React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 7, Motion, lucide-react, Archivo (self-hosted font) |
 | Backend  | Node.js, Express 4, Nodemailer, express-rate-limit, dotenv |
-| Data     | Static catalogue in `frontend/src/data/catalog.ts` (no database) |
+| Data     | Static catalogue in `frontend/src/data/` (no database) |
+
+Animations use Motion for interface changes (hero ring, filtering, tabs, menus, dialogs) and the browser's native View Transitions for page changes, so a product photo glides from its card into the product page. Browsers without View Transitions (Firefox) simply switch pages instantly.
+
+## Pages
+
+| URL | Page |
+|-----|------|
+| `/` | Home |
+| `/products` | Catalogue; accepts `?area=`, `?material=`, `?q=` and `?sort=name` |
+| `/products/:id` | Product page, e.g. `/products/or-nbr-90` |
+| `/enquiry` | Enquiry form; `?product=:id` pre-selects a product |
 
 ## Project structure
 
 ```
 Synat-Rubber-Products/
-├── package.json            # Root scripts: install, run and build everything
+├── package.json              # Root scripts: install, run and build everything
 ├── backend/
-│   ├── server.js           # Express app entry point
-│   ├── config/mailer.js    # SMTP email delivery
-│   ├── controllers/        # Product and enquiry handlers
-│   ├── data/products.js    # Reads the catalogue from the frontend (single source of truth)
-│   ├── middleware/         # 404 and error handlers
-│   ├── routes/             # /api/products and /api/enquiries
-│   └── .env.example        # Backend environment template
+│   ├── server.js             # Express app; also serves the built site in production
+│   ├── config/mailer.js      # SMTP email delivery
+│   ├── controllers/          # Product and enquiry handlers
+│   ├── data/products.js      # Reads the catalogue from the frontend (single source of truth)
+│   ├── middleware/           # 404 and error handlers
+│   ├── routes/               # /api/products and /api/enquiries
+│   └── .env.example          # Backend environment template
 ├── frontend/
 │   ├── index.html
-│   ├── vite.config.ts      # Dev server on :5173, proxies /api to :5000
-│   ├── public/assets/      # Logo, photos, ISO certificate, catalogue PDF
+│   ├── vite.config.ts        # Dev server on :5173, proxies /api to :5000
+│   ├── public/assets/        # Logo, photos, client logos, certificate, catalogue PDF
 │   └── src/
-│       ├── App.tsx
-│       ├── main.tsx
-│       ├── index.css       # Tailwind theme
-│       ├── components/     # Page sections, modals, product cards
-│       └── data/catalog.ts # Products, clients, infrastructure, contact info
-└── docs/
-    └── design/             # Original HTML mockup and reference screenshots
+│       ├── main.tsx, router.tsx, index.css   # Entry, routes, theme
+│       ├── components/       # Header, footer, product card, client tile, lightbox
+│       ├── sections/         # Home page sections
+│       ├── pages/            # Home, Products, Product detail, Enquiry, Not found
+│       ├── lib/              # Product helpers, page titles
+│       └── data/
+│           ├── catalog.ts        # Products, clients, process steps, contact details
+│           └── productDetails.ts # Overview, features, specs and applications per product
+└── docs/design/              # Original HTML mockup and reference screenshots
 ```
 
-The product catalogue lives only in `frontend/src/data/catalog.ts`. The backend reads that same file at startup, so product data is never duplicated. Edit products there and both the site and the API pick up the change (restart the backend).
+Products are defined once in `frontend/src/data/catalog.ts`; the backend reads that same file at startup. Detailed page content for each product is in `productDetails.ts`, keyed by the same product id.
+
+## Design
+
+| Token | Value | Use |
+|-------|-------|-----|
+| Forest | `#173F31` | Dark sections, primary buttons |
+| Green | `#306C54` | Logo green; links and accents |
+| Red | `#D81B26` | Logo red; only the "Send enquiry" action |
+| Steel | `#84898C` | Logo grey; secondary text and rules |
+| Paper | `#F3F5F3` | Page background |
+
+Type is Archivo throughout: a wide, heavy cut for headings and the normal width for text. Tokens live in `frontend/src/index.css`.
 
 ## Images and assets
 
-All images are local files in `frontend/public/assets/`, served from `/assets/...`. Every product and factory photo comes from the official catalogue PDF.
+All images are local files in `frontend/public/assets/`, served from `/assets/...`. Product and factory photos come from the official catalogue PDF; client logos come from each client's own website.
 
 | Folder | Contents | Size |
 |--------|----------|------|
-| `brand/` | `logo.png` (transparent), `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png`, `hero.jpg`, `iso-certificate.jpg`, `og-image.jpg` (link preview) | various |
+| `brand/` | `logo.png` (transparent), favicons, `apple-touch-icon.png`, `proprietor.jpg`, `iso-certificate.jpg`, `og-image.jpg` (link preview) | various |
 | `products/` | One photo per product, named by product id (e.g. `or-nbr-90.jpg`) | 800 × 400 (2:1) |
 | `infrastructure/` | One photo per factory unit (e.g. `two-roll-mixing-mill.jpg`) | 640 × 400 (8:5) |
-| `docs/` | `Synat-Rubber-Products-Catalogue.pdf`, downloadable from the catalogue window | 6.5 MB |
+| `clients/` | One logo per client, white background, trimmed | up to 200 px tall |
+| `docs/` | `Synat-Rubber-Products-Catalogue.pdf` | 6.5 MB |
 
-Paths are set in `frontend/src/data/catalog.ts` (`BRAND_ASSETS`, and the `image` field of each product and infrastructure unit). To replace a photo, overwrite the file with one of the same name and size ratio. The founder and proprietor portraits are not in the catalogue: add them to `brand/` (3:4 portrait, at least 300 × 400 px) and set `founderPhoto` / `leadershipPhoto` in `BRAND_ASSETS`.
+To replace a photo, overwrite the file with one of the same name and shape. To add a client logo, put the file in `clients/` and set `logo` for that client in `CLIENTS` in `catalog.ts`. A founder portrait can be added as `brand/founder.jpg` (3:4) by setting `founderPhoto` in `BRAND_ASSETS`.
 
 ## Prerequisites
 
@@ -80,7 +107,7 @@ From the project root:
 npm run install:all
 ```
 
-This installs the root tooling, then the backend and frontend packages.
+This installs the root tooling, then the backend and frontend packages (run it again after pulling changes that add packages).
 
 ### 2. Configure the backend
 
@@ -121,14 +148,16 @@ This starts both servers together:
 
 To run them separately, use `npm run dev:backend` and `npm run dev:frontend` in two terminals.
 
-### 4. Build for production
+### 4. Build and run in production
 
 ```bash
-npm run build     # outputs static files to frontend/dist
-npm start         # starts the API (no file watching)
+npm run build     # builds the website into frontend/dist
+npm start         # starts the API and serves the built website
 ```
 
-Serve `frontend/dist` from any static host (Netlify, Vercel, Nginx, etc.) and route `/api/*` to the backend. Set `CLIENT_URL` in `backend/.env` to the deployed site's URL so CORS allows it.
+The site and API then run together at http://localhost:5000 (or your `PORT`). The server sends `index.html` for page URLs such as `/products/or-nbr-90`, so direct links and page refreshes work. Set `CLIENT_URL` in `backend/.env` to the public site address, e.g. `https://www.synatrubber.com`.
+
+If you host the `frontend/dist` folder on a static host instead (Netlify, Vercel, Nginx), route `/api/*` to the backend and add a rewrite that serves `index.html` for all other paths.
 
 ## Root scripts
 
@@ -139,7 +168,7 @@ Serve `frontend/dist` from any static host (Netlify, Vercel, Nginx, etc.) and ro
 | `npm run dev:backend` | Run only the API (`node --watch`) |
 | `npm run dev:frontend` | Run only the Vite dev server |
 | `npm run build` | Production build of the frontend |
-| `npm start` | Start the API in production mode |
+| `npm start` | Start the API and serve the built website |
 | `npm run lint` | Type-check the frontend (`tsc --noEmit`) |
 
 ## API reference
