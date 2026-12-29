@@ -12,22 +12,22 @@ const initials = (name: string) =>
     .toUpperCase();
 
 /** Stock mark for clients without a logo: initials on a ring, echoing the seal motif. */
-function Monogram({ name }: { name: string }) {
+function Monogram({ name, lead }: { name: string; lead: boolean }) {
   return (
-    <div className="flex items-center gap-3" aria-hidden="true">
-      <svg viewBox="0 0 64 64" className="w-12 h-12 sm:w-14 sm:h-14 shrink-0">
+    <div className={`flex items-center ${lead ? 'gap-4 sm:gap-5' : 'gap-3'}`} aria-hidden="true">
+      <svg viewBox="0 0 64 64" className={`shrink-0 ${lead ? 'w-14 h-14 sm:w-[4.5rem] sm:h-[4.5rem]' : 'w-12 h-12 sm:w-14 sm:h-14'}`}>
         <circle cx="32" cy="32" r="27" fill="none" stroke="var(--color-green)" strokeWidth="6" />
         <circle cx="32" cy="32" r="27" fill="none" stroke="var(--color-red)" strokeWidth="6" strokeDasharray="10 160" strokeDashoffset="-30" />
         <text x="32" y="38.5" textAnchor="middle" fontSize="18" fontWeight="760" fill="var(--color-forest)" style={{ fontStretch: '115%' }}>
           {initials(name)}
         </text>
       </svg>
-      <span className="hidden sm:inline type-sub text-[15px] text-forest leading-tight">{name.replace(/\s*Pvt\.? Ltd\.?$/i, '')}</span>
+      <span className={`type-sub text-forest leading-tight ${lead ? 'text-xl sm:text-[1.75rem]' : 'hidden sm:inline text-[15px]'}`}>{name.replace(/\s*Pvt\.? Ltd\.?$/i, '')}</span>
     </div>
   );
 }
 
-export function ClientTile({ client }: { client: Client }) {
+export function ClientTile({ client, lead = false }: { client: Client; lead?: boolean }) {
   const body = (
     <>
       <div className="h-20 sm:h-28 flex items-center justify-center px-3 sm:px-6">
@@ -37,10 +37,10 @@ export function ClientTile({ client }: { client: Client }) {
             alt={`${client.name} logo`}
             loading="lazy"
             decoding="async"
-            className="max-h-12 sm:max-h-[4.25rem] max-w-full object-contain transition-[filter,opacity] duration-300 grayscale-[35%] opacity-90 group-hover:grayscale-0 group-hover:opacity-100"
+            className={`${lead ? 'h-14 sm:h-20' : 'max-h-12 sm:max-h-[4.25rem]'} max-w-full object-contain transition-[filter,opacity] duration-300 grayscale-[35%] opacity-90 group-hover:grayscale-0 group-hover:opacity-100`}
           />
         ) : (
-          <Monogram name={client.name} />
+          <Monogram name={client.name} lead={lead} />
         )}
       </div>
       <div className="border-t border-line px-3 sm:px-4 py-2.5 sm:py-3 flex items-start justify-between gap-2 sm:gap-3 flex-1">

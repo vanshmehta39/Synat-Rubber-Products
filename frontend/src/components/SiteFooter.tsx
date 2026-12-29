@@ -10,8 +10,8 @@ export function SiteFooter() {
       <div className="container-site py-14 grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="flex flex-col gap-4 max-w-sm">
           <div className="flex items-center gap-3">
-            <img src={BRAND_ASSETS.logo} alt="" width={44} height={44} className="h-11 w-11 bg-white rounded p-1" />
-            <span className="type-sub text-white text-lg">Synat Rubber Products</span>
+            <img src={BRAND_ASSETS.logo} alt="" width={60} height={60} className="h-15 w-15 bg-white rounded p-1" />
+            <span className="type-sub text-white text-xl">Synat Rubber Products</span>
           </div>
           <p className="text-[15px] leading-relaxed">
             Manufacturer of O-rings, hydraulic packings and allied synthetic rubber products for oil & gas and
@@ -26,7 +26,7 @@ export function SiteFooter() {
             <li><Link viewTransition to="/products" className="link-underline hover:text-white">All products</Link></li>
             <li><Link viewTransition to="/#manufacturing" className="link-underline hover:text-white">Manufacturing</Link></li>
             <li><Link viewTransition to="/#about" className="link-underline hover:text-white">About us</Link></li>
-            <li><Link viewTransition to="/#clients" className="link-underline hover:text-white">Clients</Link></li>
+            <li><Link viewTransition to="/#companies" className="link-underline hover:text-white">Companies we supply</Link></li>
             <li><Link viewTransition to="/enquiry" className="link-underline hover:text-white">Send an enquiry</Link></li>
           </ul>
         </div>

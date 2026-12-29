@@ -15,12 +15,12 @@ export function ProductFinder() {
   const viewAll = tab === 'all' ? '/products' : `/products?area=${tab}`;
 
   return (
-    <section id="products" className="py-20 lg:py-28 scroll-mt-20">
+    <section id="products" className="py-16 sm:py-20 lg:py-28 scroll-mt-20">
       <div className="container-site">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
           <div className="max-w-2xl">
-            <h2 className="type-heading text-3xl sm:text-[2.5rem]">Find the right seal</h2>
-            <p className="mt-3 text-ink-soft text-[17px]">
+            <h2 className="type-heading section-title">Find the right seal</h2>
+            <p className="mt-3 section-lead">
               Pick where the part will work. Every product page lists materials, pressure and temperature ratings, sizes
               and the equipment it fits.
             </p>
@@ -33,7 +33,7 @@ export function ProductFinder() {
         <div
           role="tablist"
           aria-label="Filter by application"
-          className="no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 flex gap-1 overflow-x-auto border-b border-line mb-8"
+          className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line mb-8"
         >
           {TABS.map((t) => (
             <button
@@ -58,7 +58,7 @@ export function ProductFinder() {
           ))}
         </div>
 
-        <motion.ul layout className="grid gap-3 sm:gap-5 grid-cols-2 lg:grid-cols-4" role="list">
+        <motion.ul layout className="grid gap-3 sm:gap-5 2xl:gap-7 grid-cols-2 lg:grid-cols-4" role="list">
           <AnimatePresence mode="popLayout" initial={false}>
             {items.map((product) => (
               <motion.li

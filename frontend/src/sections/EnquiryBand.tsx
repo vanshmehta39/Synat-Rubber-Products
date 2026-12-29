@@ -7,9 +7,9 @@ export function EnquiryBand() {
     <section className="bg-forest text-white">
       <div className="container-site py-16 lg:py-20 grid lg:grid-cols-[1.4fr_1fr] gap-10 items-center">
         <div>
-          <h2 className="type-heading text-3xl sm:text-[2.4rem] max-w-2xl">Have a drawing, a sample or a part number?</h2>
+          <h2 className="type-heading section-title max-w-2xl">Have a drawing, a sample or a part number?</h2>
           <p className="mt-4 text-white/80 text-[17px] max-w-xl">
-            Tell us what you need sealed, the pressure and temperature, and the quantity. We reply with a quote and lead time.
+            Tell us what you need sealed, the pressure and temperature, and the quantity.
           </p>
           <p className="mt-3 text-white/80 text-[15px]">
             Or call{' '}

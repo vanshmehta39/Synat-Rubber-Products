@@ -32,6 +32,8 @@ export interface ProcessStep {
   description: string;
   image: string;
   imageAlt: string;
+  /** CSS object-position, for photos cropped to a tall frame. */
+  focus?: string;
 }
 
 export const BRAND_ASSETS = {
@@ -1110,18 +1112,19 @@ export const PRODUCTS: ProductItem[] = [
   }
 ];
 
+/** Shown in this order. The first company gets the large tile. */
 export const CLIENTS: Client[] = [
-  { name: 'United Drilling Tools Ltd. (NSEZ)', sector: 'Oil & gas drilling tools', url: 'https://www.udtltd.com/about-udt-investor/', logo: '/assets/clients/united-drilling-tools.png' },
-  { name: 'Leakproof Pvt. Ltd.', sector: 'Industrial seals', url: 'https://www.leakproofseals.com/', logo: '/assets/clients/leakproof.png' },
+  { name: 'Parveen Industries Pvt. Ltd.', sector: 'Oil & gas field equipment', url: 'https://parveen.in/', logo: '/assets/clients/parveen.png' },
   { name: 'Dynamic Flow Products Pvt. Ltd.', sector: 'Flowline products', url: 'https://dyflow.com/', logo: '/assets/clients/dynamic-flow.png' },
-  { name: 'Scube Industries Pvt. Ltd.', sector: 'Oilfield equipment', url: 'https://www.scubeindustries.com/', logo: '/assets/clients/scube.png' },
-  { name: 'Sunita Polymer Industries Pvt. Ltd.', sector: 'Industrial rubber components', url: 'https://www.sunitapolymer.com/', logo: '/assets/clients/sunita-polymer.png' },
-  { name: 'Unique Die Casting Products Pvt. Ltd.', sector: 'Pressure die castings', url: 'https://www.uniquediecastings.com/', logo: '/assets/clients/unique-diecasting.png' },
-  { name: 'Valtec Engineering Works Pvt. Ltd.', sector: 'Gas manifolds', url: 'https://www.valtecengineering.com/', logo: '/assets/clients/valtec.png' },
-  { name: 'Kanchan Enterprises Pvt. Ltd.', sector: 'Electrical solutions', url: 'http://www.kgrp.in/', logo: '/assets/clients/kanchan.png' },
   { name: 'General Imsubs Pvt. Ltd.', sector: 'Solenoid valves & air tools', url: 'https://www.giplindia.com/' },
-  { name: 'Parveen Industries Pvt. Ltd.' },
+  { name: 'Kanchan Enterprises Pvt. Ltd.', sector: 'Electrical solutions', url: 'http://www.kgrp.in/', logo: '/assets/clients/kanchan.png' },
+  { name: 'Leakproof Pvt. Ltd.', sector: 'Industrial seals', url: 'https://www.leakproofseals.com/', logo: '/assets/clients/leakproof.png' },
+  { name: 'Unique Die Casting Products Pvt. Ltd.', sector: 'Pressure die castings', url: 'https://www.uniquediecastings.com/', logo: '/assets/clients/unique-diecasting.png' },
   { name: 'Seshsayi Food Pvt. Ltd.', sector: 'Food processing' },
+  { name: 'United Drilling Tools Ltd. (NSEZ)', sector: 'Oil & gas drilling tools', url: 'https://www.udtltd.com/about-udt-investor/', logo: '/assets/clients/united-drilling-tools.png' },
+  { name: 'Sunita Polymer Industries Pvt. Ltd.', sector: 'Industrial rubber components', url: 'https://www.sunitapolymer.com/', logo: '/assets/clients/sunita-polymer.png' },
+  { name: 'Scube Industries Pvt. Ltd.', sector: 'Oilfield equipment', url: 'https://www.scubeindustries.com/', logo: '/assets/clients/scube.png' },
+  { name: 'Valtec Engineering Works Pvt. Ltd.', sector: 'Gas manifolds', url: 'https://www.valtecengineering.com/', logo: '/assets/clients/valtec.png' },
 ];
 
 /** The production line, in the order a part moves through it. */
@@ -1131,36 +1134,35 @@ export const PROCESS_STEPS: ProcessStep[] = [
     description: 'Polymers, fillers and curatives are weighed precisely, so every batch hits the same hardness and tensile figures.',
     image: '/assets/infrastructure/batching-weighing-desk.jpg',
     imageAlt: 'Compound batching desk with a digital weighing scale and labelled ingredient tins',
+    focus: '30% 50%',
   },
   {
     title: 'Compounding',
     description: 'NBR, Viton® (FKM), HNBR and EPDM stocks are mixed in-house on a two-roll mill.',
     image: '/assets/infrastructure/two-roll-mixing-mill.jpg',
     imageAlt: 'Two-roll rubber mixing mill on the factory floor',
-  },
-  {
-    title: 'Tooling',
-    description: 'A library of AS568, ISO 3601, API and custom OEM moulds means most parts go straight into production.',
-    image: '/assets/infrastructure/die-mold-library.jpg',
-    imageAlt: 'Steel racks holding the die and mould library',
+    focus: '52% 50%',
   },
   {
     title: 'Moulding',
     description: 'Compression and transfer presses form O-rings, vee packings, bonded seals and custom parts.',
     image: '/assets/infrastructure/hydraulic-molding-presses.jpg',
     imageAlt: 'Operators working at hydraulic moulding presses',
+    focus: '42% 50%',
   },
   {
     title: 'Post-curing',
     description: 'FKM, HNBR and silicone parts are post-cured in a temperature-controlled oven for low compression set.',
     image: '/assets/infrastructure/post-curing-oven.jpg',
     imageAlt: 'Blue post-curing oven beside racks of moulds',
+    focus: '100% 50%',
   },
   {
     title: 'Deflashing & finishing',
     description: 'Trimming and edge grinding leave clean sealing lips and tight tolerances before final inspection.',
     image: '/assets/infrastructure/deflashing-finishing-unit.jpg',
     imageAlt: 'Bench grinder used for deflashing and finishing',
+    focus: '45% 50%',
   },
 ];
 
@@ -1183,7 +1185,11 @@ export const CONTACT_INFO = {
   email: 'synat_rubber@rediffmail.com',
   phones: ['+91 98929 26678', '+91 98922 62939'],
   addressLines: ['B/5 Major Industrial Estate, Naikpada', 'Waliv, Vasai (E), Palghar', 'Maharashtra 401 208, India'],
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Synat+Rubber+Products+Major+Industrial+Estate+Waliv+Vasai+East',
+  // Number that receives website enquiries: country code first, digits only.
+  whatsapp: '919892926678',
+  // Google Maps has no listing for Synat itself, so both links use the estate.
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Major+Industrial+Estate+Waliv+Vasai+East&query_place_id=ChIJubHmxGup5zsRSaWDsZ3DrcI',
+  mapsEmbedUrl: 'https://www.google.com/maps?q=Major+Industrial+Estate,+Waliv,+Vasai+East,+Maharashtra+401208&z=16&output=embed',
   linkedinUrl: 'https://www.linkedin.com/in/vishal-mehta-2830b548',
   isoValidity: '19 Jan 2024 to 18 Jan 2027',
 };

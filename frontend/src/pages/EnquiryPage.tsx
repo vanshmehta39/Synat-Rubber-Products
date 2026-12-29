@@ -11,7 +11,6 @@ const GENERAL = 'General enquiry';
 
 type Fields = { name: string; company: string; email: string; phone: string; product: string; quantity: string; message: string };
 type Errors = Partial<Record<keyof Fields, string>>;
-type Status = { state: 'idle' | 'sending' } | { state: 'sent' } | { state: 'error'; message: string };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+]?[(]?[0-9]{1,4}[)]?[0-9\s.-]{6,20}$/;
@@ -22,9 +21,32 @@ function validate(f: Fields): Errors {
   if (!f.company.trim()) e.company = 'Enter your company name.';
   if (!emailPattern.test(f.email.trim())) e.email = 'Enter an email address like name@company.com.';
   if (f.phone.trim() && !phonePattern.test(f.phone.trim())) e.phone = 'Enter a phone number with digits only, e.g. +91 98765 43210.';
-  if (!f.message.trim()) e.message = 'Tell us what you need: size, material, pressure or a part number.';
+  if (!f.message.trim()) e.message = 'Enter what you need.';
   return e;
 }
+
+/** The WhatsApp message, in the order the sales desk reads it. Empty fields are left out. */
+function draftMessage(f: Fields): string {
+  const product = ALL_PRODUCTS.find((p) => p.title === f.product);
+  const rows = [
+    ['Name', f.name],
+    ['Company', f.company],
+    ['Email', f.email],
+    ['Phone', f.phone],
+    ['Product', product ? `${f.product}, part code ${product.partCode}` : f.product],
+    ['Quantity', f.quantity],
+  ];
+  return [
+    '*New enquiry from the Synat website*',
+    '',
+    ...rows.filter(([, value]) => value.trim()).map(([label, value]) => `*${label}:* ${value.trim()}`),
+    '',
+    '*Requirement:*',
+    f.message.trim(),
+  ].join('\n');
+}
+
+const whatsappLink = (message: string) => `https://wa.me/${CONTACT_INFO.whatsapp}?text=${encodeURIComponent(message)}`;
 
 export function EnquiryPage() {
   useDocumentTitle('Send an enquiry');
@@ -41,14 +63,15 @@ export function EnquiryPage() {
     message: '',
   });
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<Status>({ state: 'idle' });
+  // Set once the form has been handed over to WhatsApp.
+  const [draft, setDraft] = useState<string | null>(null);
 
   const set = (key: keyof Fields) => (e: { target: { value: string } }) => {
     setFields((f) => ({ ...f, [key]: e.target.value }));
     if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
   };
 
-  async function onSubmit(event: FormEvent) {
+  function onSubmit(event: FormEvent) {
     event.preventDefault();
     const found = validate(fields);
     setErrors(found);
@@ -56,40 +79,20 @@ export function EnquiryPage() {
       document.getElementById(`f-${Object.keys(found)[0]}`)?.focus();
       return;
     }
-    setStatus({ state: 'sending' });
-    try {
-      const notes = [fields.quantity.trim() && `Quantity: ${fields.quantity.trim()}`, fields.message.trim()].filter(Boolean).join('\n\n');
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: fields.name, company: fields.company, email: fields.email, phone: fields.phone, product: fields.product, notes }),
-      });
-      const result = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) {
-        const direct = `Please email ${CONTACT_INFO.email} or call ${CONTACT_INFO.phones[0]}.`;
-        const message =
-          response.status === 503
-            ? `Online enquiries aren’t available at the moment. ${direct}`
-            : response.status === 429
-              ? `You’ve sent several enquiries in a short time. Wait 15 minutes, or ${direct.charAt(0).toLowerCase()}${direct.slice(1)}`
-              : (result.error ?? `The enquiry could not be sent. ${direct}`);
-        setStatus({ state: 'error', message });
-        return;
-      }
-      setStatus({ state: 'sent' });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {
-      setStatus({ state: 'error', message: `The enquiry service could not be reached. Check your connection, or email ${CONTACT_INFO.email}.` });
-    }
+    const message = draftMessage(fields);
+    const tab = window.open(whatsappLink(message), '_blank');
+    if (tab) tab.opener = null;
+    // If the browser blocked the new tab, the next screen has a link to open it.
+    setDraft(message);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const field = (key: keyof Fields, label: string, input: ReactNode, hint?: string) => (
+  const field = (key: keyof Fields, label: string, input: ReactNode) => (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={`f-${key}`} className="text-[15px] font-medium text-ink">
         {label}
       </label>
       {input}
-      {hint && !errors[key] && <p className="text-[13px] text-ink-soft">{hint}</p>}
       <AnimatePresence>
         {errors[key] && (
           <motion.p
@@ -108,41 +111,32 @@ export function EnquiryPage() {
   const aria = (key: keyof Fields) => ({ id: `f-${key}`, 'aria-invalid': !!errors[key], 'aria-describedby': errors[key] ? `e-${key}` : undefined });
 
   return (
-    <div className="container-site py-10 lg:py-16 grid lg:grid-cols-[1.5fr_1fr] gap-12 lg:gap-16 items-start">
+    <div className="container-site py-10 lg:py-16 grid lg:grid-cols-[1.5fr_1fr] gap-12 lg:gap-16">
       <div>
-        <h1 className="type-heading text-3xl sm:text-[2.6rem]">Send an enquiry</h1>
-        <p className="mt-3 text-ink-soft text-[17px] max-w-xl">
-          Tell us what you need and we’ll reply with a quote and lead time.
-        </p>
+        <h1 className="type-heading section-title">Send an enquiry</h1>
 
         <AnimatePresence mode="wait">
-          {status.state === 'sent' ? (
+          {draft ? (
             <motion.div
-              key="sent"
-              className="mt-10 rounded-lg border border-line bg-white p-8 sm:p-10 flex flex-col items-start gap-4"
+              key="draft"
+              className="mt-10 rounded-xl border border-line bg-white p-6 sm:p-10 flex flex-col items-start gap-5"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               role="status"
             >
-              <svg viewBox="0 0 52 52" className="w-14 h-14" aria-hidden="true">
-                <circle cx="26" cy="26" r="23" fill="none" stroke="var(--color-line)" strokeWidth="4" />
-                <motion.circle cx="26" cy="26" r="23" fill="none" stroke="var(--color-green)" strokeWidth="4" strokeLinecap="round"
-                  style={{ rotate: -90, transformOrigin: '50% 50%' }}
-                  initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: 'easeOut' }} />
-                <motion.path d="M16 27 l7 7 l13 -15" fill="none" stroke="var(--color-green)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"
-                  initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.55 }} />
-              </svg>
-              <h2 className="type-heading text-2xl">Enquiry sent</h2>
-              <p className="text-ink-soft max-w-md">
-                Thank you, {fields.name.split(' ')[0]}. We’ve received your enquiry about {fields.product} and will reply to {fields.email}.
+              <h2 className="type-heading text-2xl">Press send in WhatsApp to finish</h2>
+              <p className="text-ink-soft max-w-xl">
+                Your enquiry is written out in a WhatsApp chat with {CONTACT_INFO.phones[0]}. It reaches us once you press send there.
               </p>
-              <div className="flex flex-wrap gap-3 mt-2">
-                <Link to="/products" viewTransition className="btn btn-primary">Back to products</Link>
-                <button type="button" className="btn btn-outline" onClick={() => { setStatus({ state: 'idle' }); setFields((f) => ({ ...f, message: '', quantity: '' })); }}>
-                  Send another enquiry
-                </button>
+              <p className="w-full max-w-xl rounded-lg bg-paper p-4 sm:p-5 text-[15px] whitespace-pre-line break-words">{draft.replace(/^\*(.+?)\*/gm, '$1')}</p>
+              <div className="flex flex-wrap gap-3">
+                <a href={whatsappLink(draft)} target="_blank" rel="noopener noreferrer" className="btn btn-enquire">Open WhatsApp again</a>
+                <button type="button" className="btn btn-outline" onClick={() => setDraft(null)}>Edit enquiry</button>
               </div>
+              <p className="text-[14px] text-ink-soft">
+                No WhatsApp? Email <a className="text-green font-medium link-underline" href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>.
+              </p>
             </motion.div>
           ) : (
             <motion.form key="form" noValidate onSubmit={onSubmit} className="mt-10 flex flex-col gap-6" exit={{ opacity: 0 }}>
@@ -160,7 +154,7 @@ export function EnquiryPage() {
                 {field('name', 'Your name', <input {...aria('name')} autoComplete="name" className="field" value={fields.name} onChange={set('name')} />)}
                 {field('company', 'Company', <input {...aria('company')} autoComplete="organization" className="field" value={fields.company} onChange={set('company')} />)}
                 {field('email', 'Work email', <input {...aria('email')} type="email" autoComplete="email" className="field" value={fields.email} onChange={set('email')} />)}
-                {field('phone', 'Phone (optional)', <input {...aria('phone')} type="tel" autoComplete="tel" className="field" value={fields.phone} onChange={set('phone')} />)}
+                {field('phone', 'Phone', <input {...aria('phone')} type="tel" autoComplete="tel" className="field" value={fields.phone} onChange={set('phone')} />)}
               </div>
 
               <div className="grid sm:grid-cols-[2fr_1fr] gap-5">
@@ -176,30 +170,21 @@ export function EnquiryPage() {
               </div>
 
               {field('message', 'What do you need?',
-                <textarea {...aria('message')} rows={6} className="field resize-y" value={fields.message} onChange={set('message')} />,
-                'Include size or part number, material, operating pressure and temperature, and the equipment it goes into.')}
-
-              <AnimatePresence>
-                {status.state === 'error' && (
-                  <motion.p role="alert" className="rounded-md bg-red/8 border border-red/30 text-red-dark px-4 py-3 text-[15px]"
-                    initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-                    {status.message}
-                  </motion.p>
-                )}
-              </AnimatePresence>
+                <textarea {...aria('message')} rows={6} maxLength={1500} className="field resize-y" value={fields.message} onChange={set('message')} />)}
 
               <div className="flex flex-wrap items-center gap-4">
-                <button type="submit" disabled={status.state === 'sending'} className="btn btn-enquire px-7 disabled:opacity-70 disabled:cursor-wait">
-                  {status.state === 'sending' ? 'Sending…' : 'Send enquiry'}
+                <button type="submit" className="btn btn-enquire px-7">
+                  Send on WhatsApp
                 </button>
-                <p className="text-[13px] text-ink-soft">We only use your details to reply to this enquiry.</p>
+                <p className="text-[14px] text-ink-soft">Opens WhatsApp with your enquiry written out, ready to send.</p>
               </div>
             </motion.form>
           )}
         </AnimatePresence>
       </div>
 
-      <aside className="lg:sticky lg:top-28 rounded-lg bg-forest text-white p-6 sm:p-8 flex flex-col gap-6">
+      <aside className="rounded-xl overflow-hidden bg-forest text-white flex flex-col">
+        <div className="p-6 sm:p-8 flex flex-col gap-6">
         <h2 className="type-sub text-xl">Or contact us directly</h2>
         <ul className="flex flex-col gap-5 text-[15px]">
           <li className="flex gap-3">
@@ -221,8 +206,16 @@ export function EnquiryPage() {
               <span className="block mt-1 text-green-soft link-underline">Open in Google Maps</span>
             </a>
           </li>
-
         </ul>
+        </div>
+        <iframe
+          title="Map: Major Industrial Estate, Waliv, Vasai East"
+          src={CONTACT_INFO.mapsEmbedUrl}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+          className="block w-full flex-1 min-h-80 border-0 bg-line"
+        />
       </aside>
     </div>
   );

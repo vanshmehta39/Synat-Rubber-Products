@@ -120,7 +120,7 @@ export function ProductsPage() {
             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             <span aria-current="page" className="text-ink">Products</span>
           </nav>
-          <h1 className="type-heading text-3xl sm:text-[2.6rem] mt-3">Products</h1>
+          <h1 className="type-heading section-title mt-3">Products</h1>
           <p className="mt-2 text-ink-soft text-[17px] max-w-2xl">
             22 product lines of seals, packings and moulded rubber parts. Filter by where the part will work or by material.
           </p>
@@ -129,7 +129,7 @@ export function ProductsPage() {
 
       <div className="container-site py-8 lg:py-10 grid lg:grid-cols-[15rem_1fr] gap-10">
         <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-28">{filters}</div>
+          <div className="sticky top-32">{filters}</div>
         </aside>
 
         <div className="min-w-0">
@@ -183,7 +183,7 @@ export function ProductsPage() {
           </div>
 
           {results.length > 0 ? (
-            <motion.ul layout className="grid gap-3 sm:gap-5 grid-cols-2 xl:grid-cols-3" role="list">
+            <motion.ul layout className="grid gap-3 sm:gap-5 grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" role="list">
               <AnimatePresence mode="popLayout" initial={false}>
                 {results.map((product, i) => (
                   <motion.li

@@ -8,7 +8,7 @@ const NAV = [
   { to: '/products', label: 'Products' },
   { to: '/#manufacturing', label: 'Manufacturing' },
   { to: '/#about', label: 'About' },
-  { to: '/#clients', label: 'Clients' },
+  { to: '/#companies', label: 'Companies we supply' },
   { to: '/enquiry', label: 'Contact' },
 ];
 
@@ -31,26 +31,26 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b transition-shadow duration-300 ${
+      className={`sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b transition-shadow duration-300 ${
         scrolled ? 'border-line shadow-[0_6px_24px_-12px_rgb(15_44_34/0.25)]' : 'border-transparent'
       }`}
     >
-      <div className="container-site flex items-center justify-between h-16 lg:h-[4.5rem] gap-6">
+      <div className="container-site flex items-center justify-between h-[var(--header-h)] gap-4 xl:gap-8">
         <Link to="/" viewTransition className="flex items-center gap-3 shrink-0" aria-label="Synat Rubber Products home">
-          <img src={BRAND_ASSETS.logo} alt="" width={44} height={44} className="h-10 w-10 lg:h-11 lg:w-11" />
+          <img src={BRAND_ASSETS.logo} alt="" width={68} height={68} className="h-13 w-13 lg:h-17 lg:w-17" />
           <span className="flex flex-col leading-none">
-            <span className="type-sub text-[15px] lg:text-[17px] text-ink">Synat Rubber Products</span>
-            <span className="text-[12px] text-ink-soft mt-1">Where precision meets quality</span>
+            <span className="type-sub text-[17px] sm:text-[19px] lg:text-[23px] text-ink">Synat Rubber Products</span>
+            <span className="text-[12px] sm:text-[13px] lg:text-[14px] text-ink-soft mt-1.5">Where precision meets quality</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
+        <nav aria-label="Main" className="hidden xl:flex items-center gap-1 2xl:gap-3">
           {NAV.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               viewTransition
-              className={`relative px-3 py-2 text-[15px] font-medium transition-colors ${
+              className={`relative px-3 py-2 text-[15px] 2xl:text-base font-medium whitespace-nowrap transition-colors ${
                 isActive(item.to) ? 'text-green' : 'text-ink-soft hover:text-ink'
               }`}
             >
@@ -67,12 +67,12 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link to="/enquiry" viewTransition className="btn btn-enquire hidden sm:inline-flex">
+          <Link to="/enquiry" viewTransition className="btn btn-enquire !hidden sm:!inline-flex">
             Send enquiry
           </Link>
           <button
             type="button"
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-md text-ink hover:bg-paper"
+            className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-md text-ink hover:bg-paper"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -93,7 +93,7 @@ export function SiteHeader() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden overflow-hidden border-t border-line bg-white"
+            className="xl:hidden overflow-hidden border-t border-line bg-white"
           >
             <ul className="container-site py-3">
               {NAV.map((item, i) => (

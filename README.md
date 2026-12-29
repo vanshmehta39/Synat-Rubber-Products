@@ -5,15 +5,15 @@ Website for **Synat Rubber Products**, an ISO 9001:2015 certified manufacturer o
 The project has two parts:
 
 - **frontend** — a React + TypeScript single-page site built with Vite and Tailwind CSS.
-- **backend** — an Express API that serves the product catalogue and emails website enquiries over SMTP.
+- **backend** — an Express API that serves the product catalogue and can email enquiries over SMTP (the website form itself uses WhatsApp).
 
 ## Features
 
-- **Home page:** hero with a self-drawing O-ring and rotating product photos, a product finder by application, the six-step manufacturing process, company story with proprietor and founder, ISO certificate, client logos and an enquiry prompt
+- **Home page:** hero with an exploded view of the main seal types, a product finder by application, the five-step manufacturing process, company story with proprietor and founder, ISO certificate, companies we supply and an enquiry prompt
 - **Products page:** Amazon-style catalogue of 22 products with application and material filters, search and sort; filters are kept in the URL so filtered views can be shared
 - **Product pages:** photo, key ratings, overview, key features, full specifications, applications and related products, with an enquiry button that pre-fills the enquiry form
-- **Enquiry page:** validated form that emails the company through the backend
-- **Clients:** logo tiles that link to each client's website; clients without a logo get a branded monogram
+- **Enquiry page:** validated form that opens WhatsApp with the enquiry written out to the company's number (`whatsapp` in `CONTACT_INFO`), plus a Google map
+- **Companies we supply:** logo tiles that link to each company's website, in the order of `CLIENTS` in `catalog.ts` (the first gets a double-width tile); companies without a logo get a branded monogram
 - Responsive from 320 px phones to wide desktops; respects the "reduce motion" accessibility setting
 
 ## Tech stack
@@ -87,6 +87,7 @@ All images are local files in `frontend/public/assets/`, served from `/assets/..
 | `brand/` | `logo.png` (transparent), favicons, `apple-touch-icon.png`, `proprietor.jpg`, `iso-certificate.jpg`, `og-image.jpg` (link preview) | various |
 | `products/` | One photo per product, named by product id (e.g. `or-nbr-90.jpg`) | 800 × 400 (2:1) |
 | `infrastructure/` | One photo per factory unit (e.g. `two-roll-mixing-mill.jpg`) | 640 × 400 (8:5) |
+| `seals/` | Hero renders, one transparent image per part, all from the same camera; positions are in `SealAssembly.tsx` | 840 x 840 WebP |
 | `clients/` | One logo per client, white background, trimmed | up to 200 px tall |
 | `docs/` | `Synat-Rubber-Products-Catalogue.pdf` | 6.5 MB |
 
@@ -95,7 +96,7 @@ To replace a photo, overwrite the file with one of the same name and shape. To a
 ## Prerequisites
 
 - **Node.js 20 or newer** (22 LTS recommended) and npm
-- An SMTP account (e.g. Gmail with an App Password) if you want the enquiry form to send emails
+- An SMTP account (e.g. Gmail with an App Password) only if you use the `/api/enquiries` email endpoint
 
 ## Getting started
 
@@ -131,7 +132,7 @@ Copy-Item backend\.env.example backend\.env
 | `SMTP_PASS` | SMTP password or App Password | |
 | `ENQUIRY_RECEIVER_EMAIL` | Inbox that receives enquiries | `sales@example.com` |
 
-The site runs without SMTP settings; only the enquiry form will reply with "Email delivery is not configured" (HTTP 503) until they are set.
+The website does not need SMTP settings; only a direct `POST /api/enquiries` will reply with "Email delivery is not configured" (HTTP 503) until they are set.
 
 The frontend needs no environment file.
 
@@ -203,6 +204,6 @@ Base URL: `http://localhost:5000/api`
 ## Troubleshooting
 
 - **Port already in use** — change `PORT` in `backend/.env` (and the proxy target in `frontend/vite.config.ts`), or stop the other process.
-- **Enquiry form says the service is unreachable** — the backend is not running; start it with `npm run dev:backend`.
+- **WhatsApp does not open from the enquiry form** — the browser blocked the new tab; use the "Open WhatsApp again" button.
 - **CORS error in production** — `CLIENT_URL` must exactly match the site's origin, including `https://` and no trailing slash.
 - **An image shows a grey placeholder** — the file named in `catalog.ts` is missing from `frontend/public/assets/`; check the file name and extension.

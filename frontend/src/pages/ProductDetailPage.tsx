@@ -51,7 +51,7 @@ export function ProductDetailPage() {
       </div>
 
       <div className="container-site py-6 lg:py-10 grid lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-14 items-start">
-        <div className="lg:sticky lg:top-28">
+        <div className="lg:sticky lg:top-32">
           <button
             type="button"
             onClick={() => setZoom(true)}

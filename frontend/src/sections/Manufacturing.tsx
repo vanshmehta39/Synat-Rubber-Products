@@ -29,23 +29,23 @@ export function Manufacturing() {
   const step = PROCESS_STEPS[active];
 
   return (
-    <section id="manufacturing" className="bg-white py-20 lg:py-28 scroll-mt-20 border-y border-line">
+    <section id="manufacturing" className="bg-white py-16 sm:py-20 lg:py-28 scroll-mt-20 border-y border-line">
       <div className="container-site">
         <div className="max-w-2xl mb-12">
-          <h2 className="type-heading text-3xl sm:text-[2.5rem]">Made start to finish in Vasai</h2>
-          <p className="mt-3 text-ink-soft text-[17px]">
+          <h2 className="type-heading section-title">Made start to finish in Vasai</h2>
+          <p className="mt-3 section-lead">
             Every seal is compounded, moulded and finished in our own plant, so we control the rubber from raw polymer to
             final inspection.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-16">
+        <div className="grid lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-16 2xl:gap-24">
           <div className="hidden lg:block">
-            <div className="sticky top-28">
+            <div className="sticky top-32">
               <button
                 type="button"
                 onClick={() => setZoom(step)}
-                className="group relative block w-full aspect-[8/5] rounded-lg overflow-hidden bg-paper"
+                className="group relative block w-full aspect-[8/5] rounded-xl overflow-hidden bg-paper"
                 aria-label={`Enlarge photo: ${step.title}`}
               >
                 <AnimatePresence initial={false}>
@@ -91,7 +91,7 @@ export function Manufacturing() {
                 </span>
                 <div>
                   <h3 className="type-sub text-xl text-ink">{item.title}</h3>
-                  <p className="mt-1.5 text-ink-soft max-w-md">{item.description}</p>
+                  <p className="mt-1.5 text-ink-soft 2xl:text-lg max-w-xl">{item.description}</p>
                   <button
                     type="button"
                     onClick={() => setZoom(item)}

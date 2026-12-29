@@ -15,13 +15,13 @@ export function About() {
   const close = useCallback(() => setCertOpen(false), []);
 
   return (
-    <section id="about" className="py-20 lg:py-28 scroll-mt-20">
-      <div className="container-site grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-20">
+    <section id="about" className="py-16 sm:py-20 lg:py-28 scroll-mt-20">
+      <div className="container-site grid lg:grid-cols-[1.3fr_1fr] gap-14 lg:gap-20 2xl:gap-28">
         <div>
-          <h2 className="type-heading text-3xl sm:text-[2.5rem] max-w-xl">A family company that has made seals for nearly fifty years</h2>
-          <div className="mt-6 flex flex-col gap-4 text-[17px] text-ink-soft max-w-[38rem]">
+          <h2 className="type-heading section-title max-w-[22em]">A company that has made seals for nearly fifty years</h2>
+          <div className="mt-6 flex flex-col gap-4 section-lead max-w-[42em]">
             <p>
-              The late Shri Virendrakumar V Mehta founded Synat Rubber Products in 1977 with a commitment to precise
+              Late Shri Virendrakumar V Mehta founded Synat Rubber Products in 1977 with a commitment to precise
               compounding, dependable tolerances and lasting customer trust. The company has served the oil & gas industry
               ever since.
             </p>
