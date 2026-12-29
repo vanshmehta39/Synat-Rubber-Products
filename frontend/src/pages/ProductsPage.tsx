@@ -208,7 +208,7 @@ export function ProductsPage() {
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <button type="button" onClick={clearAll} className="btn btn-outline">Clear search and filters</button>
-                <Link to="/enquiry" viewTransition className="btn btn-enquire">Send enquiry</Link>
+                <Link to="/enquiry?need=custom" viewTransition className="btn btn-enquire">Ask for a custom part</Link>
               </div>
             </div>
           )}

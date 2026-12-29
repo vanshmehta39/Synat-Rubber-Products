@@ -181,6 +181,10 @@
     padding: 0 0.875rem;
     font-size: 0.875rem;
   }
+  .btn-send {
+    min-height: 3.5rem;
+    font-size: 1.0625rem;
+  }
   .btn-added {
     border: 1.5px solid var(--color-green);
     background: rgb(48 108 84 / 0.08);
@@ -204,6 +208,32 @@
   .search-dialog::backdrop {
     background: rgb(15 44 34 / 0.45);
   }
+  .picker-dialog {
+    width: min(64rem, calc(100vw - 2rem));
+    height: min(48rem, calc(100dvh - 3rem));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0.875rem;
+    overflow: hidden;
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 30px 80px -20px rgb(15 44 34 / 0.5);
+  }
+  .picker-dialog::backdrop {
+    background: rgb(15 44 34 / 0.45);
+  }
+  @media (max-width: 639px) {
+    .picker-dialog {
+      width: 100vw;
+      height: 92dvh;
+      margin: auto 0 0;
+      border-radius: 0.875rem 0.875rem 0 0;
+    }
+  }
+  .picker-dialog[open],
   .search-dialog[open] {
     animation: drop-in 220ms var(--ease-out-soft);
   }

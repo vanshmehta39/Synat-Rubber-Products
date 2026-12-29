@@ -40,9 +40,7 @@ export const BRAND_ASSETS = {
   logo: '/assets/brand/logo.png',
   isoCertificate: '/assets/brand/iso-certificate.jpg',
   proprietorPhoto: '/assets/brand/proprietor.jpg',
-  // No portrait of the founder yet. Add one (3:4, at least 450 x 600 px) to
-  // public/assets/brand/ and set its path here; until then a monogram is shown.
-  founderPhoto: '',
+  founderPhoto: '/assets/brand/founder.jpg',
   cataloguePdf: '/assets/docs/Synat-Rubber-Products-Catalogue.pdf',
 };
 
@@ -1187,9 +1185,10 @@ export const CONTACT_INFO = {
   addressLines: ['B/5 Major Industrial Estate, Naikpada', 'Waliv, Vasai (E), Palghar', 'Maharashtra 401 208, India'],
   // Number that receives website enquiries: country code first, digits only.
   whatsapp: '919892926678',
-  // Google Maps has no listing for Synat itself, so both links use the estate.
+  // Google Maps has no listing for Synat itself, so both use the estate. The
+  // embedded map uses its coordinates, which keeps Google's info card off the map.
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Major+Industrial+Estate+Waliv+Vasai+East&query_place_id=ChIJubHmxGup5zsRSaWDsZ3DrcI',
-  mapsEmbedUrl: 'https://www.google.com/maps?q=Major+Industrial+Estate,+Waliv,+Vasai+East,+Maharashtra+401208&z=16&output=embed',
+  mapsEmbedUrl: 'https://www.google.com/maps?q=19.4126774,72.8667637&z=16&output=embed',
   linkedinUrl: 'https://www.linkedin.com/in/vishal-mehta-2830b548',
   isoValidity: '19 Jan 2024 to 18 Jan 2027',
 };

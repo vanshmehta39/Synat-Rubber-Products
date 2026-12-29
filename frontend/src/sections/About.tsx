@@ -46,6 +46,22 @@ export function About() {
         <div className="flex flex-col gap-5">
           <figure className="settle bg-white rounded-lg border border-line overflow-hidden grid grid-cols-[minmax(0,9rem)_1fr] sm:grid-cols-[minmax(0,12rem)_1fr]">
             <img
+              src={BRAND_ASSETS.founderPhoto}
+              alt="Late Shri Virendrakumar V Mehta, founder of Synat Rubber Products"
+              width={600}
+              height={800}
+              loading="lazy"
+              className="w-full h-full object-cover aspect-[3/4]"
+            />
+            <figcaption className="p-5 sm:p-6 flex flex-col justify-center">
+              <span className="text-[14px] text-green font-medium">Founder</span>
+              <span className="type-sub text-xl text-ink mt-1">Late Shri Virendrakumar V Mehta</span>
+              <span className="text-[15px] text-ink-soft mt-2">Founded Synat Rubber Products in 1977.</span>
+            </figcaption>
+          </figure>
+
+          <figure className="settle bg-white rounded-lg border border-line overflow-hidden grid grid-cols-[minmax(0,9rem)_1fr] sm:grid-cols-[minmax(0,12rem)_1fr]">
+            <img
               src={BRAND_ASSETS.proprietorPhoto}
               alt="Vishal V Mehta, proprietor of Synat Rubber Products"
               width={450}
@@ -67,23 +83,6 @@ export function About() {
               </a>
             </figcaption>
           </figure>
-
-          <div className="bg-white rounded-lg border border-line p-5 sm:p-6 flex items-center gap-4">
-            {BRAND_ASSETS.founderPhoto ? (
-              <img src={BRAND_ASSETS.founderPhoto} alt="Late Shri Virendrakumar V Mehta" className="w-16 h-16 rounded-full object-cover" />
-            ) : (
-              <span
-                className="w-16 h-16 shrink-0 rounded-full border-[5px] border-green text-forest type-sub text-lg inline-flex items-center justify-center"
-                aria-hidden="true"
-              >
-                VM
-              </span>
-            )}
-            <div>
-              <span className="text-[14px] text-green font-medium">Founder, 1977</span>
-              <p className="type-sub text-[17px] text-ink mt-0.5">Late Shri Virendrakumar V Mehta</p>
-            </div>
-          </div>
 
           <button
             type="button"

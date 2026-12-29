@@ -14,7 +14,7 @@ The project has two parts:
 - **Product pages:** a 3D model that can be turned, zoomed and cut open, the photo, key ratings, overview, uses, material guide, specifications and test data, and related products
 - **Enquiry list:** visitors collect products with quantities (saved in their browser) and send them all in one WhatsApp message
 - **Search:** header search on every page (or press `/`) by name, part code, material or equipment
-- **Enquiry page:** validated form that opens WhatsApp with the enquiry written out to the company's number (`whatsapp` in `CONTACT_INFO`), plus a Google map
+- **Enquiry page:** three steps: catalogue products (photo picker) or a custom-made part, the customer's details; then WhatsApp (`whatsapp` in `CONTACT_INFO`) or email, with the enquiry written out. Photos are not uploaded: a customer who has some ticks a box, the message says so, and the last screen shows how to attach them
 - **Companies we supply:** logo tiles that link to each company's website, in the order of `CLIENTS` in `catalog.ts` (the first gets a double-width tile); companies without a logo get a branded monogram
 - Responsive from 320 px phones to wide desktops; respects the "reduce motion" accessibility setting
 
@@ -97,7 +97,7 @@ All images are local files in `frontend/public/assets/`, served from `/assets/..
 | `clients/` | One logo per client, white background, trimmed | up to 200 px tall |
 | `docs/` | `Synat-Rubber-Products-Catalogue.pdf` | 6.5 MB |
 
-To replace a photo, overwrite the file with one of the same name and shape. To add a client logo, put the file in `clients/` and set `logo` for that client in `CLIENTS` in `catalog.ts`. A founder portrait can be added as `brand/founder.jpg` (3:4) by setting `founderPhoto` in `BRAND_ASSETS`.
+To replace a photo, overwrite the file with one of the same name and shape. To add a client logo, put the file in `clients/` and set `logo` for that client in `CLIENTS` in `catalog.ts`. The founder and proprietor portraits are `brand/founder.jpg` and `brand/proprietor.jpg` (3:4).
 
 ## Prerequisites
 
