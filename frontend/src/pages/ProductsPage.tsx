@@ -23,21 +23,22 @@ export function ProductsPage() {
   const materials = list(params.get('material')) as Material[];
   const sort = (params.get('sort') as Sort) ?? 'catalogue';
 
-  const update = (key: string, value: string | string[]) => {
+  const update = (key: string, value: string | string[], animate = true) => {
     const next = new URLSearchParams(params);
     const str = Array.isArray(value) ? value.join(',') : value;
     if (str) next.set(key, str);
     else next.delete(key);
-    setParams(next, { replace: true, preventScrollReset: true });
+    // The browser slides the photos to their new places by itself.
+    setParams(next, { replace: true, preventScrollReset: true, viewTransition: animate });
   };
   const toggle = <T extends string>(key: string, current: T[], id: T) =>
     update(key, current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
-  const clearAll = () => setParams(new URLSearchParams(), { replace: true, preventScrollReset: true });
+  const clearAll = () => setParams(new URLSearchParams(), { replace: true, preventScrollReset: true, viewTransition: true });
   const clearFilters = () => {
     const next = new URLSearchParams(params);
     next.delete('area');
     next.delete('material');
-    setParams(next, { replace: true, preventScrollReset: true });
+    setParams(next, { replace: true, preventScrollReset: true, viewTransition: true });
   };
 
   const results = useMemo(() => {
@@ -53,6 +54,15 @@ export function ProductsPage() {
   }, [areas, materials, query, sort]);
 
   const activeCount = areas.length + materials.length;
+
+  // Fetch the product page's code while the visitor is still browsing.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void import('./ProductDetailPage');
+      void import('../components/ModelViewer');
+    }, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = sheetOpen ? 'hidden' : '';
@@ -122,7 +132,7 @@ export function ProductsPage() {
           </nav>
           <h1 className="type-heading section-title mt-3">Products</h1>
           <p className="mt-2 text-ink-soft text-[17px] max-w-2xl">
-            22 product lines of seals, packings and moulded rubber parts. Filter by where the part will work or by material.
+            22 product lines of seals, packings and moulded rubber parts. Open any product to turn it in 3D, see where it is used and read its technical data.
           </p>
         </div>
       </div>
@@ -140,7 +150,7 @@ export function ProductsPage() {
               <input
                 type="search"
                 value={query}
-                onChange={(e) => update('q', e.target.value)}
+                onChange={(e) => update('q', e.target.value, false)}
                 placeholder="Search by name, part code, standard or equipment"
                 className="field pl-10"
               />
@@ -183,22 +193,13 @@ export function ProductsPage() {
           </div>
 
           {results.length > 0 ? (
-            <motion.ul layout className="grid gap-3 sm:gap-5 grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" role="list">
-              <AnimatePresence mode="popLayout" initial={false}>
-                {results.map((product, i) => (
-                  <motion.li
-                    key={product.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <ProductCard product={product} eager={i < 3} />
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </motion.ul>
+            <ul className="grid gap-3 sm:gap-5 grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" role="list">
+              {results.map((product, i) => (
+                <li key={product.id}>
+                  <ProductCard product={product} eager={i < 3} />
+                </li>
+              ))}
+            </ul>
           ) : (
             <div className="rounded-lg border border-dashed border-line bg-white p-10 text-center">
               <p className="type-sub text-lg">No products match these filters</p>

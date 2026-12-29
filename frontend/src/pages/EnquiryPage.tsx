@@ -1,48 +1,48 @@
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CONTACT_INFO } from '../data/catalog';
-import { ALL_PRODUCTS, getProduct, shortTitle, viewTransitionName } from '../lib/products';
+import { enquiryList, useEnquiryList, type EnquiryItem } from '../lib/enquiryList';
+import { ALL_PRODUCTS, getProduct, shortTitle } from '../lib/products';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 
-const CUSTOM = 'Custom part (not in the catalogue)';
-const GENERAL = 'General enquiry';
-
-type Fields = { name: string; company: string; email: string; phone: string; product: string; quantity: string; message: string };
+type Fields = { name: string; company: string; email: string; phone: string; message: string };
 type Errors = Partial<Record<keyof Fields, string>>;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+]?[(]?[0-9]{1,4}[)]?[0-9\s.-]{6,20}$/;
 
-function validate(f: Fields): Errors {
+function validate(f: Fields, hasProducts: boolean): Errors {
   const e: Errors = {};
   if (!f.name.trim()) e.name = 'Enter your name.';
   if (!f.company.trim()) e.company = 'Enter your company name.';
   if (!emailPattern.test(f.email.trim())) e.email = 'Enter an email address like name@company.com.';
   if (f.phone.trim() && !phonePattern.test(f.phone.trim())) e.phone = 'Enter a phone number with digits only, e.g. +91 98765 43210.';
-  if (!f.message.trim()) e.message = 'Enter what you need.';
+  if (!f.message.trim() && !hasProducts) e.message = 'Enter what you need.';
   return e;
 }
 
 /** The WhatsApp message, in the order the sales desk reads it. Empty fields are left out. */
-function draftMessage(f: Fields): string {
-  const product = ALL_PRODUCTS.find((p) => p.title === f.product);
+function draftMessage(f: Fields, items: EnquiryItem[]): string {
   const rows = [
     ['Name', f.name],
     ['Company', f.company],
     ['Email', f.email],
     ['Phone', f.phone],
-    ['Product', product ? `${f.product}, part code ${product.partCode}` : f.product],
-    ['Quantity', f.quantity],
   ];
+  const products = items.flatMap((item, i) => {
+    const product = getProduct(item.id);
+    if (!product) return [];
+    const line = `${i + 1}. ${product.title}, part code ${product.partCode}`;
+    return item.quantity.trim() ? [line, `    Quantity: ${item.quantity.trim()}`] : [line];
+  });
   return [
     '*New enquiry from the Synat website*',
     '',
     ...rows.filter(([, value]) => value.trim()).map(([label, value]) => `*${label}:* ${value.trim()}`),
-    '',
-    '*Requirement:*',
-    f.message.trim(),
+    ...(products.length ? ['', '*Products:*', ...products] : []),
+    ...(f.message.trim() ? ['', '*Requirement:*', f.message.trim()] : []),
   ].join('\n');
 }
 
@@ -51,20 +51,24 @@ const whatsappLink = (message: string) => `https://wa.me/${CONTACT_INFO.whatsapp
 export function EnquiryPage() {
   useDocumentTitle('Send an enquiry');
   const [params] = useSearchParams();
-  const preset = getProduct(params.get('product') ?? undefined);
+  const preset = params.get('product');
+  const items = useEnquiryList();
 
   const [fields, setFields] = useState<Fields>({
     name: '',
     company: '',
     email: '',
     phone: '',
-    product: preset ? preset.title : GENERAL,
-    quantity: '',
     message: '',
   });
   const [errors, setErrors] = useState<Errors>({});
   // Set once the form has been handed over to WhatsApp.
   const [draft, setDraft] = useState<string | null>(null);
+
+  // Links such as /enquiry?product=or-nbr-90 put that product on the list.
+  useEffect(() => {
+    if (preset && getProduct(preset)) enquiryList.add(preset);
+  }, [preset]);
 
   const set = (key: keyof Fields) => (e: { target: { value: string } }) => {
     setFields((f) => ({ ...f, [key]: e.target.value }));
@@ -73,13 +77,13 @@ export function EnquiryPage() {
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const found = validate(fields);
+    const found = validate(fields, items.length > 0);
     setErrors(found);
     if (Object.keys(found).length) {
       document.getElementById(`f-${Object.keys(found)[0]}`)?.focus();
       return;
     }
-    const message = draftMessage(fields);
+    const message = draftMessage(fields, items);
     const tab = window.open(whatsappLink(message), '_blank');
     if (tab) tab.opener = null;
     // If the browser blocked the new tab, the next screen has a link to open it.
@@ -133,6 +137,17 @@ export function EnquiryPage() {
               <div className="flex flex-wrap gap-3">
                 <a href={whatsappLink(draft)} target="_blank" rel="noopener noreferrer" className="btn btn-enquire">Open WhatsApp again</a>
                 <button type="button" className="btn btn-outline" onClick={() => setDraft(null)}>Edit enquiry</button>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => {
+                    enquiryList.clear();
+                    setFields((f) => ({ ...f, message: '' }));
+                    setDraft(null);
+                  }}
+                >
+                  Start a new enquiry
+                </button>
               </div>
               <p className="text-[14px] text-ink-soft">
                 No WhatsApp? Email <a className="text-green font-medium link-underline" href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>.
@@ -140,15 +155,45 @@ export function EnquiryPage() {
             </motion.div>
           ) : (
             <motion.form key="form" noValidate onSubmit={onSubmit} className="mt-10 flex flex-col gap-6" exit={{ opacity: 0 }}>
-              {preset && (
-                <div className="flex items-center gap-4 rounded-lg border border-line bg-white p-3 pr-5">
-                  <img src={preset.image} alt="" style={viewTransitionName(preset.id)} className="w-24 aspect-[2/1] object-cover rounded" />
-                  <div className="min-w-0">
-                    <p className="text-[13px] text-ink-soft">Enquiring about</p>
-                    <p className="type-sub text-[16px] truncate">{shortTitle(preset)}</p>
-                  </div>
-                </div>
-              )}
+              <fieldset>
+                <legend className="text-[15px] font-medium text-ink mb-2">Products</legend>
+                {items.length > 0 && (
+                  <ul className="mb-3 rounded-xl border border-line bg-white divide-y divide-line">
+                    <AnimatePresence initial={false}>
+                      {items.map((item) => {
+                        const product = getProduct(item.id)!;
+                        const name = shortTitle(product);
+                        return (
+                          <motion.li key={item.id} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
+                              <img src={product.image} alt="" className="w-20 aspect-[8/5] object-cover rounded-md" />
+                              <div className="min-w-0 flex-1 basis-32">
+                                <Link to={`/products/${product.id}`} viewTransition className="type-sub text-[16px] hover:text-green">{name}</Link>
+                                <p className="text-[13px] text-ink-soft tabular">{product.partCode}</p>
+                              </div>
+                              <input
+                                className="field max-w-36"
+                                aria-label={`Quantity of ${name}`}
+                                placeholder="Quantity"
+                                value={item.quantity}
+                                onChange={(event) => enquiryList.setQuantity(item.id, event.target.value)}
+                              />
+                              <button type="button" onClick={() => enquiryList.remove(item.id)} aria-label={`Remove ${name}`} className="w-10 h-10 inline-flex items-center justify-center rounded-md text-ink-soft hover:text-red hover:bg-paper">
+                                <X className="w-5 h-5" />
+                              </button>
+                            </div>
+                          </motion.li>
+                        );
+                      })}
+                    </AnimatePresence>
+                  </ul>
+                )}
+                <select aria-label="Add a product" className="field" value="" onChange={(event) => enquiryList.add(event.target.value)}>
+                  <option value="" disabled>{items.length ? 'Add another product' : 'Choose a product'}</option>
+                  {ALL_PRODUCTS.filter((p) => !items.some((item) => item.id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                </select>
+                {items.length === 0 && <p className="mt-1.5 text-[14px] text-ink-soft">Leave this empty for a custom part or a general enquiry.</p>}
+              </fieldset>
 
               <div className="grid sm:grid-cols-2 gap-5">
                 {field('name', 'Your name', <input {...aria('name')} autoComplete="name" className="field" value={fields.name} onChange={set('name')} />)}
@@ -157,19 +202,7 @@ export function EnquiryPage() {
                 {field('phone', 'Phone', <input {...aria('phone')} type="tel" autoComplete="tel" className="field" value={fields.phone} onChange={set('phone')} />)}
               </div>
 
-              <div className="grid sm:grid-cols-[2fr_1fr] gap-5">
-                {field('product', 'Product',
-                  <select {...aria('product')} className="field" value={fields.product} onChange={set('product')}>
-                    <option>{GENERAL}</option>
-                    <option>{CUSTOM}</option>
-                    <optgroup label="Catalogue products">
-                      {ALL_PRODUCTS.map((p) => <option key={p.id} value={p.title}>{p.title}</option>)}
-                    </optgroup>
-                  </select>)}
-                {field('quantity', 'Quantity (optional)', <input {...aria('quantity')} inputMode="numeric" className="field" placeholder="e.g. 500 pcs" value={fields.quantity} onChange={set('quantity')} />)}
-              </div>
-
-              {field('message', 'What do you need?',
+              {field('message', items.length ? 'Anything else? (optional)' : 'What do you need?',
                 <textarea {...aria('message')} rows={6} maxLength={1500} className="field resize-y" value={fields.message} onChange={set('message')} />)}
 
               <div className="flex flex-wrap items-center gap-4">

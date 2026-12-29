@@ -35,7 +35,7 @@ export function About() {
           <h3 className="type-sub text-lg mt-12 mb-5">What we make</h3>
           <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
             {OFFER.map((item) => (
-              <div key={item.title} className="border-t-2 border-green pt-3">
+              <div key={item.title} className="settle border-t-2 border-green pt-3">
                 <dt className="type-sub text-[17px] text-ink">{item.title}</dt>
                 <dd className="mt-1 text-[15px] text-ink-soft">{item.text}</dd>
               </div>
@@ -44,7 +44,7 @@ export function About() {
         </div>
 
         <div className="flex flex-col gap-5">
-          <figure className="bg-white rounded-lg border border-line overflow-hidden grid grid-cols-[minmax(0,9rem)_1fr] sm:grid-cols-[minmax(0,12rem)_1fr]">
+          <figure className="settle bg-white rounded-lg border border-line overflow-hidden grid grid-cols-[minmax(0,9rem)_1fr] sm:grid-cols-[minmax(0,12rem)_1fr]">
             <img
               src={BRAND_ASSETS.proprietorPhoto}
               alt="Vishal V Mehta, proprietor of Synat Rubber Products"

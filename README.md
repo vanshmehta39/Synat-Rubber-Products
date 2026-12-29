@@ -11,7 +11,9 @@ The project has two parts:
 
 - **Home page:** hero with an exploded view of the main seal types, a product finder by application, the five-step manufacturing process, company story with proprietor and founder, ISO certificate, companies we supply and an enquiry prompt
 - **Products page:** Amazon-style catalogue of 22 products with application and material filters, search and sort; filters are kept in the URL so filtered views can be shared
-- **Product pages:** photo, key ratings, overview, key features, full specifications, applications and related products, with an enquiry button that pre-fills the enquiry form
+- **Product pages:** a 3D model that can be turned, zoomed and cut open, the photo, key ratings, overview, uses, material guide, specifications and test data, and related products
+- **Enquiry list:** visitors collect products with quantities (saved in their browser) and send them all in one WhatsApp message
+- **Search:** header search on every page (or press `/`) by name, part code, material or equipment
 - **Enquiry page:** validated form that opens WhatsApp with the enquiry written out to the company's number (`whatsapp` in `CONTACT_INFO`), plus a Google map
 - **Companies we supply:** logo tiles that link to each company's website, in the order of `CLIENTS` in `catalog.ts` (the first gets a double-width tile); companies without a logo get a branded monogram
 - Responsive from 320 px phones to wide desktops; respects the "reduce motion" accessibility setting
@@ -24,7 +26,7 @@ The project has two parts:
 | Backend  | Node.js, Express 4, Nodemailer, express-rate-limit, dotenv |
 | Data     | Static catalogue in `frontend/src/data/` (no database) |
 
-Animations use Motion for interface changes (hero ring, filtering, tabs, menus, dialogs) and the browser's native View Transitions for page changes, so a product photo glides from its card into the product page. Browsers without View Transitions (Firefox) simply switch pages instantly.
+Animations use Motion for the hero, menus and the enquiry form, the browser's native View Transitions for page changes and product filtering (a product photo glides from its card into the product page), and CSS scroll-driven animation for blocks settling in as they scroll into view. Browsers without View Transitions (Firefox) simply switch pages instantly.
 
 ## Pages
 
@@ -64,7 +66,11 @@ Synat-Rubber-Products/
 └── docs/design/              # Original HTML mockup and reference screenshots
 ```
 
-Products are defined once in `frontend/src/data/catalog.ts`; the backend reads that same file at startup. Detailed page content for each product is in `productDetails.ts`, keyed by the same product id.
+Products are defined once in `frontend/src/data/catalog.ts`; the backend reads that same file at startup. Detailed page content for each product is in `productDetails.ts`, and the material guide and test data from the catalogue are in `productMaterials.ts`, both keyed by the same product id.
+
+### 3D models
+
+There are no model files. `src/three/models.ts` describes each part by its cross-section, `geometry.ts` turns that into a mesh, and `viewer.ts` draws it with plain WebGL2 (about 9 KB compressed in total, loaded only on product pages). It redraws only while something is moving and frees its graphics memory when the page is left. A new product needs an entry in `MODELS` under its product id; without WebGL2 the page shows the photo.
 
 ## Design
 

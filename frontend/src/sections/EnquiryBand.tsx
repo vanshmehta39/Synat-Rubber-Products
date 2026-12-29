@@ -5,7 +5,7 @@ import { BRAND_ASSETS, CONTACT_INFO } from '../data/catalog';
 export function EnquiryBand() {
   return (
     <section className="bg-forest text-white">
-      <div className="container-site py-16 lg:py-20 grid lg:grid-cols-[1.4fr_1fr] gap-10 items-center">
+      <div className="settle container-site py-16 lg:py-20 grid lg:grid-cols-[1.4fr_1fr] gap-10 items-center">
         <div>
           <h2 className="type-heading section-title max-w-2xl">Have a drawing, a sample or a part number?</h2>
           <p className="mt-4 text-white/80 text-[17px] max-w-xl">

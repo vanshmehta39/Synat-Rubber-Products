@@ -31,7 +31,7 @@ export function Manufacturing() {
   return (
     <section id="manufacturing" className="bg-white py-16 sm:py-20 lg:py-28 scroll-mt-20 border-y border-line">
       <div className="container-site">
-        <div className="max-w-2xl mb-12">
+        <div className="settle max-w-2xl mb-12">
           <h2 className="type-heading section-title">Made start to finish in Vasai</h2>
           <p className="mt-3 section-lead">
             Every seal is compounded, moulded and finished in our own plant, so we control the rubber from raw polymer to
@@ -114,7 +114,7 @@ export function Manufacturing() {
                 key={item.title}
                 type="button"
                 onClick={() => setZoom(item)}
-                className="group flex gap-4 items-center text-left bg-paper rounded-lg p-3 pr-5 border border-transparent hover:border-line transition-colors"
+                className="settle group flex gap-4 items-center text-left bg-paper rounded-lg p-3 pr-5 border border-transparent hover:border-line transition-colors"
               >
                 <img src={item.image} alt={item.imageAlt} loading="lazy" className="w-28 sm:w-36 aspect-[8/5] object-cover rounded-md shrink-0" />
                 <span>

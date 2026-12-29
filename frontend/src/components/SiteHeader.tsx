@@ -1,8 +1,10 @@
-import { Menu, X } from 'lucide-react';
+import { ClipboardList, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BRAND_ASSETS } from '../data/catalog';
+import { useEnquiryList } from '../lib/enquiryList';
+import { SiteSearch } from './SiteSearch';
 
 const NAV = [
   { to: '/products', label: 'Products' },
@@ -16,6 +18,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const listed = useEnquiryList().length;
 
   useEffect(() => setOpen(false), [location.pathname, location.hash]);
 
@@ -36,15 +39,15 @@ export function SiteHeader() {
       }`}
     >
       <div className="container-site flex items-center justify-between h-[var(--header-h)] gap-4 xl:gap-8">
-        <Link to="/" viewTransition className="flex items-center gap-3 shrink-0" aria-label="Synat Rubber Products home">
-          <img src={BRAND_ASSETS.logo} alt="" width={68} height={68} className="h-13 w-13 lg:h-17 lg:w-17" />
-          <span className="flex flex-col leading-none">
-            <span className="type-sub text-[17px] sm:text-[19px] lg:text-[23px] text-ink">Synat Rubber Products</span>
-            <span className="text-[12px] sm:text-[13px] lg:text-[14px] text-ink-soft mt-1.5">Where precision meets quality</span>
+        <Link to="/" viewTransition className="flex items-center gap-2.5 sm:gap-3 min-w-0" aria-label="Synat Rubber Products home">
+          <img src={BRAND_ASSETS.logo} alt="" width={68} height={68} className="h-11 w-11 min-[400px]:h-13 min-[400px]:w-13 lg:h-17 lg:w-17 shrink-0" />
+          <span className="flex flex-col leading-none min-w-0">
+            <span className="type-sub text-[15px] min-[400px]:text-[17px] sm:text-[19px] lg:text-[23px] text-ink">Synat Rubber Products</span>
+            <span className="max-[399px]:hidden text-[12px] sm:text-[13px] lg:text-[14px] text-ink-soft mt-1.5">Where precision meets quality</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:flex items-center gap-1 2xl:gap-3">
+        <nav aria-label="Main" className="hidden xl:flex items-center 2xl:gap-3">
           {NAV.map((item) => (
             <NavLink
               key={item.to}
@@ -66,8 +69,22 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Link to="/enquiry" viewTransition className="btn btn-enquire !hidden sm:!inline-flex">
+        <div className="flex items-center gap-0.5 sm:gap-1">
+          <SiteSearch />
+          <Link
+            to="/enquiry"
+            viewTransition
+            aria-label={`Enquiry list, ${listed} ${listed === 1 ? 'product' : 'products'}`}
+            className="relative inline-flex items-center justify-center w-11 h-11 rounded-md text-ink hover:bg-paper transition-colors"
+          >
+            <ClipboardList className="w-5 h-5" aria-hidden="true" />
+            {listed > 0 && (
+              <span key={listed} className="pop-in absolute right-0.5 top-0.5 min-w-5 h-5 px-1 rounded-full bg-red text-white text-[12px] font-semibold tabular inline-flex items-center justify-center">
+                {listed}
+              </span>
+            )}
+          </Link>
+          <Link to="/enquiry" viewTransition className="btn btn-enquire ml-2 !hidden md:!inline-flex">
             Send enquiry
           </Link>
           <button

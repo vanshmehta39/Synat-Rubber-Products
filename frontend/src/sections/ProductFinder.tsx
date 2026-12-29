@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
@@ -17,7 +16,7 @@ export function ProductFinder() {
   return (
     <section id="products" className="py-16 sm:py-20 lg:py-28 scroll-mt-20">
       <div className="container-site">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
+        <div className="settle flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
           <div className="max-w-2xl">
             <h2 className="type-heading section-title">Find the right seal</h2>
             <p className="mt-3 section-lead">
@@ -47,33 +46,18 @@ export function ProductFinder() {
               }`}
             >
               {t.label}
-              {tab === t.id && (
-                <motion.span
-                  layoutId="finder-tab"
-                  className="absolute left-0 right-0 -bottom-px h-[3px] bg-green rounded-t"
-                  transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                />
-              )}
+              <span className={`absolute left-0 right-0 -bottom-px h-[3px] rounded-t bg-green transition-transform duration-300 ${tab === t.id ? '' : 'scale-x-0'}`} />
             </button>
           ))}
         </div>
 
-        <motion.ul layout className="grid gap-3 sm:gap-5 2xl:gap-7 grid-cols-2 lg:grid-cols-4" role="list">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {items.map((product) => (
-              <motion.li
-                key={product.id}
-                layout
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <ProductCard product={product} />
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </motion.ul>
+        <ul key={tab} className="fade-in grid gap-3 sm:gap-5 2xl:gap-7 grid-cols-2 lg:grid-cols-4" role="list">
+          {items.map((product) => (
+            <li key={product.id}>
+              <ProductCard product={product} />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
