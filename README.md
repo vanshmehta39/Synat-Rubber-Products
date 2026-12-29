@@ -41,6 +41,7 @@ Animations use Motion for the hero, menus and the enquiry form, the browser's na
 
 ```
 Synat-Rubber-Products/
+├── vercel.json               # Vercel build, page routing and caching
 ├── package.json              # Root scripts: install, run and build everything
 ├── backend/
 │   ├── server.js             # Express app; also serves the built site in production
@@ -164,7 +165,16 @@ npm start         # starts the API and serves the built website
 
 The site and API then run together at http://localhost:5000 (or your `PORT`). The server sends `index.html` for page URLs such as `/products/or-nbr-90`, so direct links and page refreshes work. Set `CLIENT_URL` in `backend/.env` to the public site address, e.g. `https://www.synatrubber.com`.
 
-If you host the `frontend/dist` folder on a static host instead (Netlify, Vercel, Nginx), route `/api/*` to the backend and add a rewrite that serves `index.html` for all other paths.
+### 5. Deploy on Vercel
+
+The website does not call the backend, so Vercel hosts only the frontend. `vercel.json` in the project root holds all the settings.
+
+1. Push the project to GitHub, then in Vercel choose **Add New > Project** and import the repository.
+2. Leave **Root Directory** as the project root (not `frontend`), and leave the build settings as they are.
+3. No environment variables are needed. Press **Deploy**.
+4. Add the company's domain under **Settings > Domains**, then redeploy once so link previews use the new address.
+
+Each push to `main` then updates the live site. On another static host, publish `frontend/dist` and serve `index.html` for page URLs.
 
 ## Root scripts
 
